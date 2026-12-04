@@ -1,0 +1,102 @@
+rules_version = '2';
+
+// Cole em: Console Firebase > Firestore Database > Regras > Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{code} {
+      function uid() { return request.auth.uid; }
+      function before() { return resource.data; }
+      function after() { return request.resource.data; }
+      function changesOnly(keys) {
+        return after().diff(before()).affectedKeys().hasOnly(keys);
+      }
+      function isPlayer(n) { return before()['p' + n + 'Uid'] == uid(); }
+
+      // O segundo jogador ocupa a vaga livre.
+      function joins() {
+        return before().status == 'waiting'
+          && before().p2Uid == null
+          && before().p1Uid != uid()
+          && after().p2Uid == uid()
+          && after().status == 'placing'
+          && changesOnly(['p2Uid', 'p2Name', 'status', 'updatedAt']);
+      }
+
+      // Cada um confirma só a própria frota, uma vez. A batalha começa quando
+      // as duas existem.
+      function placesFleet(n, other) {
+        return isPlayer(n)
+          && before().status == 'placing'
+          && before()['fleet' + n] == null
+          && after()['fleet' + n].size() == 4
+          && after().status ==
+               (before()['fleet' + other] == null ? 'placing' : 'playing')
+          && changesOnly(['fleet' + n, 'status', 'updatedAt']);
+      }
+
+      // Só atira quem está na vez, um tiro por gravação.
+      function shoots(n, number) {
+        return isPlayer(n)
+          && before().status == 'playing'
+          && before().turn == number
+          && after()['shots' + n].size() == before()['shots' + n].size() + 1
+          && after()['shots' + n].hasAll(before()['shots' + n])
+          && after().winner in [0, number]
+          && after().status in ['playing', 'finished']
+          && changesOnly(['shots' + n, 'lastShot', 'turn', 'status',
+                          'winner', 'endReason', 'updatedAt']);
+      }
+
+      // Sair dá a vitória ao outro se a partida não tinha acabado.
+      function leaves(n, number) {
+        return isPlayer(n)
+          && before().leftBy == 0
+          && after().leftBy == number
+          && after().status == 'finished'
+          && (before().status == 'finished'
+              ? changesOnly(['leftBy', 'updatedAt'])
+              : before().status in ['placing', 'playing']
+                && after().winner == 3 - number
+                && after().endReason == 'abandon'
+                && changesOnly(['status', 'winner', 'endReason', 'leftBy',
+                                'updatedAt']));
+      }
+
+      function restarts() {
+        return (isPlayer('1') || isPlayer('2'))
+          && before().status == 'finished'
+          && before().leftBy == 0
+          && after().status == 'placing'
+          && after().fleet1 == null && after().fleet2 == null
+          && after().shots1.size() == 0 && after().shots2.size() == 0
+          && after().starter == 3 - before().starter
+          && after().turn == after().starter
+          && after().winner == 0
+          && changesOnly(['status', 'fleet1', 'fleet2', 'shots1', 'shots2',
+                          'turn', 'starter', 'winner', 'endReason',
+                          'lastShot', 'updatedAt']);
+      }
+
+      // É preciso saber o código: não dá para listar as salas.
+      allow get: if request.auth != null;
+
+      allow create: if request.auth != null
+        && code.size() == 4
+        && after().p1Uid == uid()
+        && after().p2Uid == null
+        && after().status == 'waiting';
+
+      allow update: if request.auth != null
+        && (joins()
+            || placesFleet('1', '2') || placesFleet('2', '1')
+            || shoots('1', 1) || shoots('2', 2)
+            || leaves('1', 1) || leaves('2', 2)
+            || restarts());
+
+      // Cancelar a sala antes de alguém entrar.
+      allow delete: if request.auth != null
+        && isPlayer('1')
+        && before().status == 'waiting';
+    }
+  }
+}

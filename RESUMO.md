@@ -2,7 +2,7 @@
 
 **Disciplina:** Programação Mobile, Projeto Final
 
-**Integrante:** Igor Cecim Vilhena
+**Integrantes:** Igor Cecim, Andrey Lorival, Andrey de Matos e Eduardo Aragão
 
 ## 1. Conceito
 

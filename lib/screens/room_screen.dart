@@ -183,12 +183,10 @@ class _RoomScreenState extends State<RoomScreen> {
           FittedBox(
             child: SelectableText(
               room.code,
-              style: const TextStyle(
-                fontSize: 56,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 12,
+              style: GameFont.title(
+                56,
                 color: Sea.buoy,
-              ),
+              ).copyWith(letterSpacing: 12),
             ),
           ),
           TextButton.icon(

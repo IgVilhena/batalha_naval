@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../app_theme.dart';
 import '../services/room_service.dart';
+import '../widgets/ship_painter.dart';
 import 'crashlytics_test_screen.dart';
 import 'room_screen.dart';
 
@@ -114,17 +115,32 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.directions_boat_filled,
-                    size: 72,
-                    color: Sea.buoy,
+                  const Center(
+                    child: SizedBox(
+                      width: 220,
+                      height: 55,
+                      child: CustomPaint(
+                        painter: ShipPainter(
+                          type: 0,
+                          size: 4,
+                          horizontal: true,
+                        ),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   Text(
-                    'Batalha Naval',
+                    'BATALHA\nNAVAL',
                     textAlign: TextAlign.center,
-                    style: text.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                    style: GameFont.title(44, color: Sea.buoy),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Multiplayer · 2 jogadores',
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium?.copyWith(
+                      color: Sea.steel,
+                      letterSpacing: 2,
                     ),
                   ),
                   const SizedBox(height: 32),

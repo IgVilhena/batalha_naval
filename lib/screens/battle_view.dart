@@ -131,16 +131,12 @@ class BattleView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(_headline, style: GameFont.title(22, color: color)),
+            const SizedBox(height: 4),
             Text(
-              _headline,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+              _lastShotText,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 2),
-            Text(_lastShotText, style: TextStyle(color: color)),
           ],
         ),
       ),
@@ -192,7 +188,7 @@ class _SeaHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Text(title.toUpperCase(), style: GameFont.title(16, color: Sea.steel)),
         const SizedBox(height: 4),
         Wrap(
           spacing: 12,

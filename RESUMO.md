@@ -2,7 +2,7 @@
 
 **Disciplina:** Programação Mobile, Projeto Final
 
-**Integrantes:** _(preencher)_
+**Integrante:** Igor Cecim Vilhena
 
 ## 1. Conceito
 
